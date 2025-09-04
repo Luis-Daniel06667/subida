@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Subir Formatos - Residencias TESOEM</title>
+  <link rel="stylesheet" href="panel.css" />
+</head>
+<body>
+  <h1>Subir Formatos de Residencia</h1>
+
+  <form id="uploadForm">
+    <label for="profesor">Selecciona tu nombre:</label>
+    <select id="profesor" required>
+      <option value="">-- Selecciona --</option>
+      <option value="prof1">Gerardo Nava Hernández</option>
+      <option value="prof2">Juan Fernando Tenorio Galván</option>
+      <option value="prof3">Víctor Hugo De la O Martínez</option>
+      <option value="prof4">Juan de Jesús Martínez Ibarra</option>
+      <option value="prof5">Albertossi Landeros Rojas</option>
+      <option value="prof6">Luis Ignacio Sandoval Páez</option>
+      <option value="prof7">Juan González González</option>
+      <option value="prof8">Anayeli Magalí Ortiz Martínez</option>
+      <option value="prof9">Yolanda Castro Modesto</option>
+      <option value="prof10">Magaly González Mota</option>
+      <option value="prof11">William César Sánchez Sánchez</option>
+      <option value="prof12">Jesús Vázquez Castillo</option>
+      <option value="prof13">Alma Alejandra Aguilar Rodríguez</option>
+      <option value="prof14">Antonio Martínez Gil</option>
+      <option value="prof15">Pedro Abel Rojas Rivera</option>
+    </select>
+
+    <label for="archivo">Selecciona el archivo (PDF o imagen):</label>
+    <input type="file" id="archivo" accept=".pdf,.jpg,.jpeg,.png" required />
+
+    <button type="submit">Subir archivo</button>
+    <p id="mensaje" class="alert"></p>
+  </form>
+
+  <script>
+    document.getElementById("uploadForm").addEventListener("submit", async function (e) {
+      e.preventDefault();
+
+      const profesorSelect = document.getElementById("profesor");
+      const archivoInput = document.getElementById("archivo");
+      const mensaje = document.getElementById("mensaje");
+
+      if (!profesorSelect.value || !archivoInput.files.length) {
+        mensaje.textContent = "Por favor selecciona un profesor y un archivo.";
+        mensaje.style.color = "red";
+        return;
+      }
+
+      const formData = new FormData();
+      formData.append("profesor", profesorSelect.options[profesorSelect.selectedIndex].text);
+      formData.append("archivo", archivoInput.files[0]);
+
+      try {
+        const response = await fetch("https://script.google.com/macros/s/AKfycbze0GpL2aAuplcWGU_eT63YYaE9h_NfGFms8X-4Vtsg/exec", {
+          method: "POST",
+          body: formData
+        });
+
+        const result = await response.json();
+        mensaje.textContent = result.message;
+        mensaje.style.color = "green";
+        archivoInput.value = "";
+        profesorSelect.value = "";
+      } catch (error) {
+        mensaje.textContent = "Error al subir el archivo.";
+        mensaje.style.color = "red";
+        console.error(error);
+      }
+    });
+  </script>
+</body>
+</html>
